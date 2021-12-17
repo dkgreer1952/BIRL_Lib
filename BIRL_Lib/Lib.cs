@@ -25,7 +25,7 @@ public static class StringOps
     }
     public static string CompactWhitespace(string s)
     {
-        StringBuilder sb = new StringBuilder(s);
+        StringBuilder sb = new(s);
 
         CompactWhitespace(sb);
 
@@ -117,7 +117,7 @@ public static class BookService
     {
         error = string.Empty;
 
-        BooksService booksService = new BooksService(
+        BooksService booksService = new(
             new BaseClientService.Initializer
             {
                 ApplicationName = "BIRL",
@@ -205,7 +205,7 @@ public static class BookService
     {
         error = string.Empty;
 
-        BooksService booksService = new BooksService(
+        BooksService booksService = new(
             new BaseClientService.Initializer
             {
                 ApplicationName = "BIRL",
@@ -218,7 +218,7 @@ public static class BookService
             var result = request.Execute();
             if (result != null && result.Items != null)
             {
-                BookInfo theBook = new BookInfo();
+                BookInfo theBook = new();
                 var item = result.Items[0]; //FirstOrDefault();
 
                 theBook.Title = item.VolumeInfo.Title;
@@ -327,7 +327,7 @@ public static class ISBN
                 [0-9X]                             #Check digit.
                 $";
 
-        Regex regexISBN = new Regex(pattern, RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.IgnorePatternWhitespace);
+        Regex regexISBN = new(pattern, RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.IgnorePatternWhitespace);
 
         if (ISBN != string.Empty)
         {
