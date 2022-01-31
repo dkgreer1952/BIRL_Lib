@@ -377,7 +377,7 @@ public static class ISBN
                 bValid = lastCheck == last; //Compare the computed check digit against the originally passed digit
 
                 if (!bValid)
-                    errorCause = "Invalid ISBN check digit";
+                    errorCause = $"Last ISBN digit should be '{lastCheck}'";
 
             }
             else
