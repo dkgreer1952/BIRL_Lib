@@ -113,15 +113,15 @@ public class BookInfo
 //https://developers.google.com/resources/api-libraries/documentation/books/v1/csharp/latest/index.html
 public static class BookService
 {
-    public static BookInfo[] SearchTitles(string TitleMatch, out string error)
+    public static BookInfo[] SearchTitles(string AppName, string APIKey, string TitleMatch, out string error)
     {
         error = string.Empty;
 
         BooksService booksService = new(
             new BaseClientService.Initializer
             {
-                ApplicationName = "BIRL",
-                ApiKey = "AIzaSyDJIYVeBtzZ8tQ96sxoKLeBxcQGD-fj3Dk"
+                ApplicationName = AppName,
+                ApiKey = APIKey
             });
 
         try
@@ -201,15 +201,15 @@ public static class BookService
         return null;
     }
 
-    public static BookInfo SearchISBN(string isbn, out string error)
+    public static BookInfo SearchISBN(string AppName, string APIKey, string isbn, out string error)
     {
         error = string.Empty;
 
         BooksService booksService = new(
             new BaseClientService.Initializer
             {
-                ApplicationName = "BIRL",
-                ApiKey = "AIzaSyDJIYVeBtzZ8tQ96sxoKLeBxcQGD-fj3Dk"
+                ApplicationName = AppName,
+                ApiKey = APIKey
             });
         try
         {
