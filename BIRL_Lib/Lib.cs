@@ -108,6 +108,7 @@ public class BookInfo
     public string Description { get; set; }
     public string Thumbnail { get; set; }
     public string PreviewLink { get; set; }
+    public bool? IsEBook { get; set; }
 }
 
 //https://developers.google.com/resources/api-libraries/documentation/books/v1/csharp/latest/index.html
@@ -260,6 +261,8 @@ public static class BookService
                 theBook.Published = item.VolumeInfo.PublishedDate;
                 theBook.Thumbnail = item.VolumeInfo.ImageLinks == null ? @"https://books.google.com/googlebooks/images/no_cover_thumb.gif" : item.VolumeInfo.ImageLinks.Thumbnail.Replace("http:", "https:");
                 theBook.PreviewLink = item.VolumeInfo == null ? string.Empty : item.VolumeInfo.PreviewLink.Replace("http:", "https:");
+
+                theBook.IsEBook = item.SaleInfo.IsEbook;
 
                 return theBook;
             }
