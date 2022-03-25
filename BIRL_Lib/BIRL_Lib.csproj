@@ -33,7 +33,7 @@
   <ItemGroup>
     <PackageReference Include="Google.Apis" Version="1.56.0" />
     <PackageReference Include="Google.Apis.Auth" Version="1.56.0" />
-    <PackageReference Include="Google.Apis.Books.v1" Version="1.56.0.2231" />
+    <PackageReference Include="Google.Apis.Books.v1" Version="1.56.0.2633" />
     <PackageReference Include="Google.Apis.Core" Version="1.56.0" />
   </ItemGroup>
 
