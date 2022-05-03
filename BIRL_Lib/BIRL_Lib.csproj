@@ -13,7 +13,7 @@
     <Company>KG Consulting</Company>
     <Description>Shared functionality and class definitions</Description>
     <Copyright>© 2020 by Keith Greer</Copyright>
-    <Version>1.1.4</Version>
+    <Version>1.1.5</Version>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
