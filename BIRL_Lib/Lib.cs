@@ -184,6 +184,8 @@ public static class BookService
                     else arBooks[i].Authors = null;
 
                     arBooks[i].Thumbnail = vol.VolumeInfo?.ImageLinks?.Thumbnail;
+                    arBooks[i].PreviewLink = vol.VolumeInfo == null ? string.Empty : vol.VolumeInfo.PreviewLink.Replace("http:", "https:");
+
 
                     i++;
 
