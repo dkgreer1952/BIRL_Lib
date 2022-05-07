@@ -1,10 +1,32 @@
 ﻿using Google.Apis.Books.v1;
 using Google.Apis.Services;
 using System;
+using System.ComponentModel.DataAnnotations;
 using System.Text;
 using System.Text.RegularExpressions;
 
 namespace BIRL_Lib;
+
+public class ISBNValidator : ValidationAttribute
+{
+    protected override ValidationResult IsValid(object value, ValidationContext validationContext)
+    {
+        string Isbn = value as string;
+
+        if (string.IsNullOrWhiteSpace(Isbn))
+        {
+            return ValidationResult.Success;
+        }
+        else if (ISBN.IsValid(Isbn, out string msg))
+        {
+            return ValidationResult.Success;
+        }
+        else
+        {
+            return new ValidationResult(msg);
+        }
+    }
+}
 
 public static class StringOps
 {
