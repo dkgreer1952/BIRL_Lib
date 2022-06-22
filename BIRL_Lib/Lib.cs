@@ -1,6 +1,7 @@
 ﻿using Google.Apis.Books.v1;
 using Google.Apis.Services;
 using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -226,9 +227,10 @@ public static class BookService
         return null;
     }
 
-    public static BookInfo SearchISBN(string AppName, string APIKey, string isbn, out string error)
+    public static BookInfo[] SearchISBN(string AppName, string APIKey, string isbn, out string error)
     {
         error = string.Empty;
+        BookInfo[] theBooks = null;
 
         BooksService booksService = new(
             new BaseClientService.Initializer
@@ -243,56 +245,64 @@ public static class BookService
             var result = request.Execute();
             if (result != null && result.Items != null)
             {
-                BookInfo theBook = new();
-                var item = result.Items[0]; //FirstOrDefault();
 
-                theBook.Title = item.VolumeInfo.Title;
-                if (item.VolumeInfo.Subtitle != null && item.VolumeInfo.Subtitle.Trim() != string.Empty)
+                theBooks = new BookInfo[result.Items.Count];
+                int b = 0;
+
+                foreach (var volume in result.Items)
                 {
-                    theBook.Title += "\n" + item.VolumeInfo.Subtitle;
-                }
-
-                if (item.VolumeInfo.Authors != null)
-                {
-                    theBook.Authors = new string[item.VolumeInfo.Authors.Count];
-
-                    int a = 0;
-
-                    foreach (string author in item.VolumeInfo.Authors)
+                    theBooks[b] = new()
                     {
-                        theBook.Authors[a] = author;
-                        a++;
-                    }
-                }
-                else theBook.Authors = null;
-
-                theBook.Description = item.VolumeInfo.Description;
-
-                if (item.VolumeInfo.Categories != null)
-                {
-                    theBook.Genres = new string[item.VolumeInfo.Categories.Count];
-
-                    int g = 0;
-
-                    foreach (string genre in item.VolumeInfo.Categories)
+                        Title = volume.VolumeInfo.Title
+                    };
+                  
+                    if (volume.VolumeInfo.Subtitle != null && volume.VolumeInfo.Subtitle.Trim() != string.Empty)
                     {
-                        theBook.Genres[g] += genre;
-                        g++;
+                        theBooks[b].Title += "\n" + volume.VolumeInfo.Subtitle;
                     }
+
+                    if (volume.VolumeInfo.Authors != null)
+                    {
+                        theBooks[b].Authors = new string[volume.VolumeInfo.Authors.Count];
+
+                        int a = 0;
+
+                        foreach (string author in volume.VolumeInfo.Authors)
+                        {
+                            theBooks[b].Authors[a] = author;
+                            a++;
+                        }
+                    }
+                    else theBooks[b].Authors = null;
+
+                    theBooks[b].Description = volume.VolumeInfo.Description;
+
+                    if (volume.VolumeInfo.Categories != null)
+                    {
+                        theBooks[b].Genres = new string[volume.VolumeInfo.Categories.Count];
+
+                        int g = 0;
+
+                        foreach (string genre in volume.VolumeInfo.Categories)
+                        {
+                            theBooks[b].Genres[g] += genre;
+                            g++;
+                        }
+                    }
+                    else theBooks[b].Genres = null;
+
+                    theBooks[b].Published = volume.VolumeInfo.PublishedDate;
+                    theBooks[b].Thumbnail = volume.VolumeInfo.ImageLinks == null ? @"https://books.google.com/googlebooks/images/no_cover_thumb.gif" : volume.VolumeInfo.ImageLinks.Thumbnail.Replace("http:", "https:");
+                    theBooks[b].PreviewLink = volume.VolumeInfo == null ? string.Empty : volume.VolumeInfo.PreviewLink.Replace("http:", "https:");
+
+                    theBooks[b].IsEBook = volume.SaleInfo.IsEbook;
+
+                    b++;
                 }
-                else theBook.Genres = null;
-
-                theBook.Published = item.VolumeInfo.PublishedDate;
-                theBook.Thumbnail = item.VolumeInfo.ImageLinks == null ? @"https://books.google.com/googlebooks/images/no_cover_thumb.gif" : item.VolumeInfo.ImageLinks.Thumbnail.Replace("http:", "https:");
-                theBook.PreviewLink = item.VolumeInfo == null ? string.Empty : item.VolumeInfo.PreviewLink.Replace("http:", "https:");
-
-                theBook.IsEBook = item.SaleInfo.IsEbook;
-
-                return theBook;
             }
             else
             {
-                error = "No books found in Google library for ISBN: " + isbn;
+                error = $"No books found in the Google library for ISBN: {isbn}";
             }
         }
         catch (Exception ex)
@@ -300,9 +310,8 @@ public static class BookService
             error = ex.Message;
         }
 
-        return null;
+        return theBooks;
     }
-
 }
 public static class ISBN
 {
