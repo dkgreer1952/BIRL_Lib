@@ -1,7 +1,6 @@
 ﻿using Google.Apis.Books.v1;
 using Google.Apis.Services;
 using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -122,7 +121,6 @@ public static class StringOps
 
 public class BookInfo
 {
-    public string BookID { get; set; }
     public string Title { get; set; }
     public string[] Authors { get; set; }
     public string[] Genres { get; set; }
@@ -292,8 +290,14 @@ public static class BookService
                     else theBooks[b].Genres = null;
 
                     theBooks[b].Published = volume.VolumeInfo.PublishedDate;
-                    theBooks[b].Thumbnail = volume.VolumeInfo.ImageLinks == null ? @"https://books.google.com/googlebooks/images/no_cover_thumb.gif" : volume.VolumeInfo.ImageLinks.Thumbnail.Replace("http:", "https:");
-                    theBooks[b].PreviewLink = volume.VolumeInfo == null ? string.Empty : volume.VolumeInfo.PreviewLink.Replace("http:", "https:");
+                    theBooks[b].PreviewLink = volume.VolumeInfo.PreviewLink?.Replace("http:", "https:");
+                    theBooks[b].Thumbnail = volume.VolumeInfo.ImageLinks?.Thumbnail.Replace("http:", "https:");
+
+                    if (theBooks[b].PreviewLink != null && theBooks[b].Thumbnail == null)
+                    {
+                        //Give the user a placeholder image to click on
+                        theBooks[b].Thumbnail = @"https://books.google.com/googlebooks/images/no_cover_thumb.gif";
+                    }
 
                     theBooks[b].IsEBook = volume.SaleInfo.IsEbook;
 

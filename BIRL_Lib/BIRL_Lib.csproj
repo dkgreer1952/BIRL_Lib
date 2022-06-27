@@ -13,7 +13,7 @@
     <Company>KG Consulting</Company>
     <Description>Shared functionality and class definitions</Description>
     <Copyright>© 2020 by Keith Greer</Copyright>
-    <Version>1.2.0</Version>
+    <Version>1.3.0</Version>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
@@ -29,6 +29,7 @@
     <None Remove="mssccprj.scc" />
     <None Remove="vssver.scc" />
   </ItemGroup>
+
 
   <ItemGroup>
     <PackageReference Include="Google.Apis" Version="1.57.0" />
