@@ -125,7 +125,7 @@ public class BookInfo
     public string[] Authors { get; set; }
     public string[] Genres { get; set; }
     public string Published { get; set; }
-    public string ISBN { get; set; }
+    public string[] Isbns { get; set; }
     public string Description { get; set; }
     public string Thumbnail { get; set; }
     public string PreviewLink { get; set; }
@@ -170,23 +170,15 @@ public static class BookService
 
                     if (vol.VolumeInfo.IndustryIdentifiers != null)
                     {
+                        arBooks[i].Isbns = new string[vol.VolumeInfo.IndustryIdentifiers.Count];
+
                         int isbn = 0;
 
                         foreach (Google.Apis.Books.v1.Data.Volume.VolumeInfoData.IndustryIdentifiersData Identifier in vol.VolumeInfo.IndustryIdentifiers)
                         {
-                            if (Identifier.Type == "ISBN_10" || Identifier.Type == "ISBN_13")
-                            {
-                                if (isbn == 0)
-                                {
-                                    arBooks[i].ISBN = Identifier.Identifier;
-                                }
-                                else
-                                {
-                                    arBooks[i].ISBN += ", " + Identifier.Identifier;
-                                }
+                            arBooks[i].Isbns[isbn] = $"{Identifier.Type}:{Identifier.Identifier}";
 
-                                isbn++;
-                            }
+                            isbn++;
                         }
                     }
 
@@ -283,7 +275,7 @@ public static class BookService
 
                         foreach (string genre in volume.VolumeInfo.Categories)
                         {
-                            theBooks[b].Genres[g] += genre;
+                            theBooks[b].Genres[g] = genre;
                             g++;
                         }
                     }
