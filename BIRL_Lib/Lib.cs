@@ -47,76 +47,8 @@ public static class StringOps
     }
     public static string CompactWhitespace(string s)
     {
-        StringBuilder sb = new(s);
-
-        CompactWhitespace(sb);
-
-        return sb.ToString();
+        return Regex.Replace(s, @"[' '\a\b\e\f\v\t]+", " ").Trim();
     }
-    public static void CompactWhitespace(StringBuilder sb)
-    {
-        if (sb.Length == 0)
-            return;
-
-        // set [start] to first not-whitespace char or to sb.Length
-
-        int start = 0;
-
-        while (start < sb.Length)
-        {
-            if (char.IsWhiteSpace(sb[start]))
-                start++;
-            else
-                break;
-        }
-
-        // if [sb] has only whitespaces, then return empty string
-
-        if (start == sb.Length)
-        {
-            sb.Length = 0;
-            return;
-        }
-
-        // set [end] to last not-whitespace char
-
-        int end = sb.Length - 1;
-
-        while (end >= 0)
-        {
-            if (char.IsWhiteSpace(sb[end]))
-                end--;
-            else
-                break;
-        }
-
-        // compact string
-
-        int dest = 0;
-        bool previousIsWhitespace = false;
-
-        for (int i = start; i <= end; i++)
-        {
-            if (!char.IsControl(sb[i]) && char.IsWhiteSpace(sb[i]))
-            {
-                if (!previousIsWhitespace)
-                {
-                    previousIsWhitespace = true;
-                    sb[dest] = ' ';
-                    dest++;
-                }
-            }
-            else
-            {
-                previousIsWhitespace = false;
-                sb[dest] = sb[i];
-                dest++;
-            }
-        }
-
-        sb.Length = dest;
-    }
-
 }
 
 public class BookInfo
@@ -314,7 +246,7 @@ public static class ISBN
 
     public static string StripISBN(string ISBN)
     {
-        return Regex.Replace(ISBN, @"^(?:ISBN(?:-1[03])?:?\ )|[-\ ]", "");
+        return Regex.Replace(ISBN, @"^(?:ISBN(?:-1[03])?:?\ )|[-\ ]", "", RegexOptions.IgnoreCase);
     }
 
     public static bool IsValid(string ISBN, out string errorCause)
@@ -366,7 +298,7 @@ public static class ISBN
             if (regexISBN.IsMatch(ISBN))
             { //Begin check digit logic
 
-                string dISBN = StripISBN(ISBN); ; //Strip down to only digits
+                string dISBN = StripISBN(ISBN);  //Strip down to only digits
 
                 //strip off the last digit (check digit) and keep it in 'last'
                 char last = dISBN[^1];
