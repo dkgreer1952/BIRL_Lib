@@ -47,7 +47,7 @@ public static class StringOps
     }
     public static string CompactWhitespace(string s)
     {
-        return Regex.Replace(s, @"[' '\a\b\e\f\v\t]+", " ").Trim();
+        return Regex.Replace(s, @"[ \a\b\e\f\v\t]+", " ").Trim();
     }
 }
 
