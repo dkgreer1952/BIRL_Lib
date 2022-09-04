@@ -223,6 +223,20 @@ public static class BookService
                         theBooks[b].Thumbnail = @"https://books.google.com/googlebooks/images/no_cover_thumb.gif";
                     }
 
+                    if (volume.VolumeInfo.IndustryIdentifiers != null)
+                    {
+                        theBooks[b].Isbns = new string[volume.VolumeInfo.IndustryIdentifiers.Count];
+
+                        int i = 0;
+
+                        foreach (Google.Apis.Books.v1.Data.Volume.VolumeInfoData.IndustryIdentifiersData Identifier in volume.VolumeInfo.IndustryIdentifiers)
+                        {
+                            theBooks[b].Isbns[i] = $"{Identifier.Type}:{Identifier.Identifier}";
+
+                            i++;
+                        }
+                    }
+
                     theBooks[b].IsEBook = volume.SaleInfo.IsEbook;
 
                     b++;
