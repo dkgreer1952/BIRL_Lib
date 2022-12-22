@@ -28,15 +28,21 @@ public class ISBNValidator : ValidationAttribute
     }
 }
 
-public static class StringOps
+public static partial class StringOps
 {
+    [GeneratedRegex("[^a-zA-Z]")]
+    private static partial Regex RegexAlpha();
+
+    [GeneratedRegex("[ \\a\\b\\e\\f\\v\\t]+")]
+    private static partial Regex RegexWhitespace();
+
     public static string shortUser(string DomainUser)
     {
         return DomainUser[(DomainUser.LastIndexOf('\\') + 1)..].ToUpper();
     }
     public static string Alpha(string str)
     {
-        return Regex.Replace(str, "[^a-zA-Z]", string.Empty);
+        return RegexAlpha().Replace(str, string.Empty);
     }
     public static string ReverseString(string str)
     {
@@ -47,8 +53,9 @@ public static class StringOps
     }
     public static string CompactWhitespace(string s)
     {
-        return Regex.Replace(s, @"[ \a\b\e\f\v\t]+", " ").Trim();
+        return RegexWhitespace().Replace(s, " ").Trim();
     }
+
 }
 
 public class BookInfo
@@ -255,12 +262,14 @@ public static class BookService
         return theBooks;
     }
 }
-public static class ISBN
+public static partial class ISBN
 {
+    [GeneratedRegex("^(?:ISBN(?:-1[03])?:?\\ )|[-\\ ]", RegexOptions.IgnoreCase, "en-US")]
+    private static partial Regex RegexStripISBN();
 
     public static string StripISBN(string ISBN)
     {
-        return Regex.Replace(ISBN, @"^(?:ISBN(?:-1[03])?:?\ )|[-\ ]", "", RegexOptions.IgnoreCase);
+        return RegexStripISBN().Replace(ISBN, "");
     }
 
     public static bool IsValid(string ISBN, out string errorCause)
@@ -332,7 +341,7 @@ public static class ISBN
                     for (i = 0; i < 9; i++)
                         sum += (i + 2) * (revISBN[i] - '0');
 
-                    check = 11 - (sum % 11);
+                    check = 11 - sum % 11;
 
                     lastCheck = check switch
                     {
@@ -347,7 +356,7 @@ public static class ISBN
                     for (i = 0; i < dISBN.Length; i++)
                         sum += (i % 2 * 2 + 1) * (dISBN[i] - '0');
 
-                    check = 10 - (sum % 10);
+                    check = 10 - sum % 10;
 
                     lastCheck = check == 10 ? '0' : (char)(check + '0');
                 }
@@ -365,4 +374,5 @@ public static class ISBN
 
         return bValid;
     }
+
 }
