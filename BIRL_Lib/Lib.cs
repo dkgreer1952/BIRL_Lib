@@ -267,6 +267,30 @@ public static partial class ISBN
     [GeneratedRegex("^(?:ISBN(?:-1[03])?:?\\ )|[-\\ ]", RegexOptions.IgnoreCase, "en-US")]
     private static partial Regex RegexStripISBN();
 
+    [GeneratedRegex(
+        @"^
+                (?:ISBN(?:-1[03])?:?\ )?           #Optional ISBN/ISBN-10/ISBN-13 identifier.
+                (?=                                #Basic format pre-checks (lookahead):
+                        [0-9X]{10}$                #Require 10 digits/Xs (no separators).
+                    |                              #Or:
+                        (?=(?:[0-9]+[-\ ]){3})     #Require 3 separators
+                        [-\ 0-9X]{13}$             #out of 13 characters total.
+                    |                              #Or:
+                       97[89][0-9]{10}$            #978/979 plus 10 digits (13 total).
+                    |                              #Or:
+                        (?=(?:[0-9]+[-\ ]){4})     #Require 4 separators
+                        [-\ 0-9]{17}$              #out of 17 characters total.
+                )                                  #End format pre-checks.
+                (?:97[89][-\ ]?)?                  #Optional ISBN-13 prefix.
+                [0-9]{1,5}[-\ ]?                   #1-5 digit group identifier.
+                [0-9]+[-\ ]?[0-9]+[-\ ]?           #Publisher and title identifiers.
+                [0-9X]                             #Check digit.
+                $", RegexOptions.IgnoreCase | RegexOptions.IgnorePatternWhitespace, "en-US"
+
+        )]
+
+    private static partial Regex RegexISBN();
+
     public static string StripISBN(string ISBN)
     {
         return RegexStripISBN().Replace(ISBN, "");
@@ -295,30 +319,9 @@ public static partial class ISBN
          * 9971-5-0210-0
         */
 
-        string pattern = @"^
-                (?:ISBN(?:-1[03])?:?\ )?           #Optional ISBN/ISBN-10/ISBN-13 identifier.
-                (?=                                #Basic format pre-checks (lookahead):
-                        [0-9X]{10}$                #Require 10 digits/Xs (no separators).
-                    |                              #Or:
-                        (?=(?:[0-9]+[-\ ]){3})     #Require 3 separators
-                        [-\ 0-9X]{13}$             #out of 13 characters total.
-                    |                              #Or:
-                       97[89][0-9]{10}$            #978/979 plus 10 digits (13 total).
-                    |                              #Or:
-                        (?=(?:[0-9]+[-\ ]){4})     #Require 4 separators
-                        [-\ 0-9]{17}$              #out of 17 characters total.
-                )                                  #End format pre-checks.
-                (?:97[89][-\ ]?)?                  #Optional ISBN-13 prefix.
-                [0-9]{1,5}[-\ ]?                   #1-5 digit group identifier.
-                [0-9]+[-\ ]?[0-9]+[-\ ]?           #Publisher and title identifiers.
-                [0-9X]                             #Check digit.
-                $";
-
-        Regex regexISBN = new(pattern, RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.IgnorePatternWhitespace);
-
         if (ISBN != string.Empty)
         {
-            if (regexISBN.IsMatch(ISBN))
+            if (RegexISBN().IsMatch(ISBN))
             { //Begin check digit logic
 
                 string dISBN = StripISBN(ISBN);  //Strip down to only digits
