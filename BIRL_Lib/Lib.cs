@@ -95,7 +95,7 @@ public static class BookService
                 MaxResults = 40
             };
             var result = request.Execute();
-            if (result != null && result.Items != null)
+            if (result?.Items is not null)
             {
                 BookInfo[] arBooks = new BookInfo[result.Items.Count];
 
@@ -110,7 +110,7 @@ public static class BookService
                         Published = vol.VolumeInfo.PublishedDate,
                     };
 
-                    if (vol.VolumeInfo.IndustryIdentifiers != null)
+                    if (vol.VolumeInfo.IndustryIdentifiers is not null)
                     {
                         arBooks[i].Isbns = new string[vol.VolumeInfo.IndustryIdentifiers.Count];
 
@@ -124,7 +124,7 @@ public static class BookService
                         }
                     }
 
-                    if (vol.VolumeInfo.Authors != null)
+                    if (vol.VolumeInfo.Authors is not null)
                     {
                         int a = 0;
 
@@ -177,7 +177,7 @@ public static class BookService
                 var request = new VolumesResource.ListRequest(booksService, "isbn:" + isbn);
 
                 var result = request.Execute();
-                if (result != null && result.Items != null)
+                if (result?.Items is not null)
                 {
 
                     theBooks = new BookInfo[result.Items.Count];
@@ -190,12 +190,12 @@ public static class BookService
                             Title = volume.VolumeInfo.Title
                         };
 
-                        if (volume.VolumeInfo.Subtitle != null && volume.VolumeInfo.Subtitle.Trim() != string.Empty)
+                        if (!string.IsNullOrEmpty(volume.VolumeInfo.Subtitle?.Trim()))
                         {
                             theBooks[b].Title += "\n" + volume.VolumeInfo.Subtitle;
                         }
 
-                        if (volume.VolumeInfo.Authors != null)
+                        if (volume.VolumeInfo.Authors is not null)
                         {
                             theBooks[b].Authors = new string[volume.VolumeInfo.Authors.Count];
 
@@ -211,7 +211,7 @@ public static class BookService
 
                         theBooks[b].Description = volume.VolumeInfo.Description;
 
-                        if (volume.VolumeInfo.Categories != null)
+                        if (volume.VolumeInfo.Categories is not null)
                         {
                             theBooks[b].Genres = new string[volume.VolumeInfo.Categories.Count];
 
@@ -229,13 +229,13 @@ public static class BookService
                         theBooks[b].PreviewLink = volume.VolumeInfo.PreviewLink?.Replace("http:", "https:");
                         theBooks[b].Thumbnail = volume.VolumeInfo.ImageLinks?.Thumbnail.Replace("http:", "https:");
 
-                        if (theBooks[b].PreviewLink != null && theBooks[b].Thumbnail == null)
+                        if (theBooks[b].PreviewLink is not null && theBooks[b].Thumbnail is null)
                         {
                             //Give the user a placeholder image to click on
                             theBooks[b].Thumbnail = @"https://books.google.com/googlebooks/images/no_cover_thumb.gif";
                         }
 
-                        if (volume.VolumeInfo.IndustryIdentifiers != null)
+                        if (volume.VolumeInfo.IndustryIdentifiers is not null)
                         {
                             theBooks[b].Isbns = new string[volume.VolumeInfo.IndustryIdentifiers.Count];
 
