@@ -81,7 +81,7 @@ public static class BookService
     {
         error = string.Empty;
 
-        BooksService booksService = new(
+        using BooksService booksService = new(
             new BaseClientService.Initializer
             {
                 ApplicationName = AppName,
@@ -161,13 +161,12 @@ public static class BookService
 
     public static BookInfo[] SearchISBN(string AppName, string APIKey, string isbn, out string error)
     {
-        error = string.Empty;
         BookInfo[] theBooks = null;
 
         if (ISBN.IsValid(isbn, out error))
         {
 
-            BooksService booksService = new(
+            using BooksService booksService = new(
                 new BaseClientService.Initializer
                 {
                     ApplicationName = AppName,
