@@ -75,22 +75,57 @@ public class BookInfo
 }
 
 //https://developers.google.com/resources/api-libraries/documentation/books/v1/csharp/latest/index.html
-public static class BookService
-{
-    public static BookInfo[] SearchTitles(string AppName, string APIKey, string TitleMatch, out string error)
-    {
-        error = string.Empty;
 
-        using BooksService booksService = new(
+public interface IBookServiceFactory
+{
+    public BookService GetBookService();
+}
+
+public class BookServiceFactory : IBookServiceFactory
+{
+    readonly BookService _bookService;
+    public BookServiceFactory(string AppName, string APIKey)
+    {
+        _bookService = new BookService(AppName, APIKey);
+    }
+
+    public BookService GetBookService()
+    {
+        return _bookService;
+    }
+}
+public class BookService
+{
+    private readonly BooksService _booksService;
+    public BookService(string AppName, string APIKey)
+    {
+        _booksService = new BooksService(
             new BaseClientService.Initializer
             {
                 ApplicationName = AppName,
                 ApiKey = APIKey
             });
+    }
+    public BookInfo[] SearchTitles(string Title, string Author, out string error)
+    {
+        error = string.Empty;
+
+        StringBuilder sbSearch = new();
+
+        if (!string.IsNullOrEmpty(Title))
+            sbSearch.Append($"intitle:{Title.Trim()}");
+
+        if (!string.IsNullOrEmpty(Author))
+        {
+            if (sbSearch.Length > 0)
+                sbSearch.Append('+');
+
+            sbSearch.Append($"inauthor:{Author.Trim()}");
+        }
 
         try
         {
-            var request = new VolumesResource.ListRequest(booksService, TitleMatch)
+            var request = new VolumesResource.ListRequest(_booksService, sbSearch.ToString())
             {
                 MaxResults = 40
             };
@@ -149,7 +184,24 @@ public static class BookService
                 return arBooks;
             }
             else
-                error = "No books found in library for title string: " + TitleMatch;
+            {
+                StringBuilder sb = new("No books found in library for: ");
+
+                if (!string.IsNullOrEmpty(Title))
+                {
+                    sb.Append($"Title: {Title}");
+                }
+                if (!string.IsNullOrEmpty(Author))
+                {
+                    if (!string.IsNullOrEmpty(Title))
+                    {
+                        sb.Append(", ");
+                    }
+                    sb.Append($"Author: {Author}");
+                }
+
+                error = sb.ToString();
+            }
         }
         catch (Exception ex)
         {
@@ -159,22 +211,15 @@ public static class BookService
         return null;
     }
 
-    public static BookInfo[] SearchISBN(string AppName, string APIKey, string isbn, out string error)
+    public BookInfo[] SearchISBN(string isbn, out string error)
     {
         BookInfo[] theBooks = null;
 
         if (ISBN.IsValid(isbn, out error))
         {
-
-            using BooksService booksService = new(
-                new BaseClientService.Initializer
-                {
-                    ApplicationName = AppName,
-                    ApiKey = APIKey
-                });
             try
             {
-                var request = new VolumesResource.ListRequest(booksService, "isbn:" + isbn);
+                var request = new VolumesResource.ListRequest(_booksService, "isbn:" + ISBN.StripISBN(isbn));
 
                 var result = request.Execute();
                 if (result?.Items is not null)
