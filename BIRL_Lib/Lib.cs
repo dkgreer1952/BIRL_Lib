@@ -76,27 +76,10 @@ public class BookInfo
 
 //https://developers.google.com/resources/api-libraries/documentation/books/v1/csharp/latest/index.html
 
-public interface IBookServiceFactory
-{
-    public BookService GetBookService();
-}
-
-public class BookServiceFactory : IBookServiceFactory
-{
-    readonly BookService _bookService;
-    public BookServiceFactory(string AppName, string APIKey)
-    {
-        _bookService = new BookService(AppName, APIKey);
-    }
-
-    public BookService GetBookService()
-    {
-        return _bookService;
-    }
-}
-public class BookService
+public class BookService: IDisposable
 {
     private readonly BooksService _booksService;
+    private bool disposed = false;
     public BookService(string AppName, string APIKey)
     {
         _booksService = new BooksService(
@@ -312,6 +295,33 @@ public class BookService
 
         return theBooks;
     }
+
+    public void Dispose()
+    {
+        Dispose(true);
+        GC.SuppressFinalize(this);
+    }
+
+    protected virtual void Dispose(bool disposing)
+    {
+        // Check to see if Dispose has already been called.
+        if (!disposed)
+        {
+            // If disposing equals true, dispose all managed
+            // and unmanaged resources.
+            if (disposing)
+            {
+                // Dispose managed resources.
+                _booksService.Dispose();
+            }
+
+            // Note disposing has been done.
+            disposed = true;
+        }
+    }
+
+    ~BookService()
+    { Dispose(false); }
 }
 public static partial class ISBN
 {
