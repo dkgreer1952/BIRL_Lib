@@ -76,7 +76,12 @@ public class BookInfo
 
 //https://developers.google.com/resources/api-libraries/documentation/books/v1/csharp/latest/index.html
 
-public class BookService: IDisposable
+public interface IBookService
+{
+    BookInfo[] SearchTitles(string Title, string Author, out string error);
+    BookInfo[] SearchISBN(string isbn, out string error);
+}
+public class BookService: IBookService, IDisposable
 {
     private readonly BooksService _booksService;
     private bool disposed = false;
