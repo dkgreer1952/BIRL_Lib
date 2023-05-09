@@ -30,6 +30,12 @@ public class ISBNValidator : ValidationAttribute
 
 public static partial class StringOps
 {
+    [GeneratedRegex("[“”]")]
+    private static partial Regex MyRegex();
+
+    [GeneratedRegex("[`‘’]")]
+    private static partial Regex MyRegex1();
+
     [GeneratedRegex("[^a-zA-Z]")]
     private static partial Regex RegexAlpha();
 
@@ -57,6 +63,10 @@ public static partial class StringOps
     public static string CompactWhitespace(string s)
     {
         return RegexWhitespace().Replace(s, " ").Trim();
+    }
+    public static string Process(in string title)
+    {
+        return MyRegex().Replace(MyRegex1().Replace(CompactWhitespace(title), "'"), "\"");
     }
 
 }
