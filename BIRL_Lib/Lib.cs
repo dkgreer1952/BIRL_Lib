@@ -42,8 +42,9 @@ public static partial class StringOps
     [GeneratedRegex("[ \\a\\b\\e\\f\\v\\t]+")]
     private static partial Regex RegexWhitespace();
 
-    [GeneratedRegex(@"\([^\)]*\)")]
-    private static partial Regex RegexSearchParens();
+    //Parse out the content between ( and ), leaving off the parentheses
+    [GeneratedRegex(@"(?<=\()[^\)]*(?=\))")]
+    private static partial Regex RegexTweenParens();
 
     public static string shortUser(string DomainUser)
     {
@@ -71,15 +72,17 @@ public static partial class StringOps
     {
         return MyRegex().Replace(MyRegex1().Replace(CompactWhitespace(title), "'"), "\"");
     }
+    //Expects an input string containing a substring of the form "(item1, item2, ...itemN)"
+    //Returns an array containing the items
     public static string[] ParseDelimited(in string input)
     {
         string[] arResult = null;
 
-        var theMatch = RegexSearchParens().Match(input);
+        var theMatch = RegexTweenParens().Match(input);
 
         if (!string.IsNullOrEmpty(theMatch.Value))
         {
-            arResult = theMatch.Value[1..^1].Split(',', StringSplitOptions.TrimEntries);
+            arResult = theMatch.Value.Split(',', StringSplitOptions.TrimEntries);
         }
 
         return arResult;
