@@ -42,6 +42,9 @@ public static partial class StringOps
     [GeneratedRegex("[ \\a\\b\\e\\f\\v\\t]+")]
     private static partial Regex RegexWhitespace();
 
+    [GeneratedRegex(@"\([^\)]*\)")]
+    private static partial Regex RegexSearchParens();
+
     public static string shortUser(string DomainUser)
     {
         return DomainUser[(DomainUser.LastIndexOf('\\') + 1)..].ToUpper();
@@ -68,6 +71,19 @@ public static partial class StringOps
     {
         return MyRegex().Replace(MyRegex1().Replace(CompactWhitespace(title), "'"), "\"");
     }
+    public static string[] ParseDelimited(in string input)
+    {
+        string[] arResult = null;
+
+        var theMatch = RegexSearchParens().Match(input);
+
+        if (!string.IsNullOrEmpty(theMatch.Value))
+        {
+            arResult = theMatch.Value[1..^1].Split(',', StringSplitOptions.TrimEntries);
+        }
+
+        return arResult;
+    }
 
 }
 
@@ -91,7 +107,7 @@ public interface IBookService
     BookInfo[] SearchTitles(string Title, string Author, out string error);
     BookInfo[] SearchISBN(string isbn, out string error);
 }
-public class BookService: IBookService, IDisposable
+public class BookService : IBookService, IDisposable
 {
     private readonly BooksService _booksService;
     private bool disposed = false;
