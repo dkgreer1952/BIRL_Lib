@@ -80,7 +80,7 @@ public static partial class StringOps
 
         var theMatch = RegexTweenParens().Match(input);
 
-        if (!string.IsNullOrEmpty(theMatch.Value))
+        if (theMatch.Success)
         {
             arResult = theMatch.Value.Split(',', StringSplitOptions.TrimEntries);
         }
