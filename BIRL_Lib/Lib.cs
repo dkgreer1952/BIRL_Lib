@@ -43,8 +43,8 @@ public static partial class StringOps
     private static partial Regex RegexWhitespace();
 
     //Parse out the content between ( and ), leaving off the parentheses
-    [GeneratedRegex(@"(?<=\()[^\)]*(?=\))")]
-    private static partial Regex RegexTweenParens();
+    [GeneratedRegex(@"(?:\()([^\)]*)([^\)]*)(?:\))(.*)?$", RegexOptions.IgnoreCase, "en-US")]
+    private static partial Regex RegexQuery();
 
     public static string shortUser(string DomainUser)
     {
@@ -72,20 +72,24 @@ public static partial class StringOps
     {
         return MyRegex().Replace(MyRegex1().Replace(CompactWhitespace(title), "'"), "\"");
     }
-    //Expects an input string containing a substring of the form "(item1, item2, ...itemN)"
-    //Returns an array containing the items
-    public static string[] ParseDelimited(in string input)
-    {
-        string[] arResult = null;
 
-        var theMatch = RegexTweenParens().Match(input);
+    //Expects an input string containing a substring of the form "(item1, item2, ...itemN) <optional suffix>"
+    //Returns a tuple containing an array containing the items, and the optional suffix
+    public static (string[] DelimitedItems, string Suffix) ParseFilter(in string filter)
+    {
+        string[] arItems = null;
+        string suffix = null;
+
+
+        var theMatch = RegexQuery().Match(filter);
 
         if (theMatch.Success)
         {
-            arResult = theMatch.Value.Split(',', StringSplitOptions.TrimEntries);
+            arItems = theMatch.Groups[1].Value.Split(',', StringSplitOptions.TrimEntries);
+            suffix = theMatch.Groups[3].Value;
         }
 
-        return arResult;
+        return (arItems, suffix);
     }
 
 }
