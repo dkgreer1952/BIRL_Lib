@@ -43,7 +43,7 @@ public static partial class StringOps
     private static partial Regex RegexWhitespace();
 
     //Parse out the content between ( and ), leaving off the parentheses
-    [GeneratedRegex(@"(?:\()([^\)]*)([^\)]*)(?:\))(.*)?$", RegexOptions.IgnoreCase, "en-US")]
+    [GeneratedRegex(@"(?:\()([^\)]*)([^\)]*)(?:\))(\s*and\s*rank\s*(=|<=|>=)\s*\d*)?(.*)?$", RegexOptions.IgnoreCase, "en-US")]
     private static partial Regex RegexQuery();
 
     public static string shortUser(string DomainUser)
@@ -75,21 +75,24 @@ public static partial class StringOps
 
     //Expects an input string containing a substring of the form "(item1, item2, ...itemN) <optional suffix>"
     //Returns a tuple containing an array containing the items, and the optional suffix
-    public static (string[] DelimitedItems, string Suffix) ParseFilter(in string filter)
+    public static (string[] DelimitedItems, string Suffix, string RankQuery) ParseFilter(in string filter)
     {
         string[] arItems = null;
         string suffix = null;
-
+        string rankquery = null;
 
         var theMatch = RegexQuery().Match(filter);
 
         if (theMatch.Success)
         {
             arItems = theMatch.Groups[1].Value.Split(',', StringSplitOptions.TrimEntries);
-            suffix = theMatch.Groups[3].Value;
+
+            rankquery = theMatch.Groups[3].Value;
+
+            suffix = theMatch.Groups[5].Value;
         }
 
-        return (arItems, suffix);
+        return (arItems, suffix, rankquery);
     }
 
 }
