@@ -43,7 +43,7 @@ public static partial class StringOps
     private static partial Regex RegexWhitespace();
 
     //Parse out the content between ( and ), leaving off the parentheses
-    [GeneratedRegex(@"(?:\()([^\)]*)([^\)]*)(?:\))(\s*and\s*rank\s*(=|<=|>=)\s*\d*)?(.*)?$", RegexOptions.IgnoreCase, "en-US")]
+    [GeneratedRegex(@"(?:\()([^\)]*)([^\)]*)(?:\))(\s*and\s*rank\s*(=|[<->]|<=|>=)\s*\d*)?(.*)?$", RegexOptions.IgnoreCase, "en-US")]
     private static partial Regex RegexQuery();
 
     public static string shortUser(string DomainUser)
