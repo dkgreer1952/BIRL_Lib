@@ -8,7 +8,7 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <TargetFramework>net7.0</TargetFramework>
+    <TargetFramework>net8.0</TargetFramework>
     <Authors>Keith Greer</Authors>
     <Company>KG Consulting</Company>
     <Description>Shared functionality and class definitions</Description>
