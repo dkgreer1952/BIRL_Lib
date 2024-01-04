@@ -4,6 +4,7 @@ using System;
 using System.ComponentModel.DataAnnotations;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Web;
 
 namespace BIRL_Lib;
 
@@ -209,6 +210,22 @@ public class BookService : IBookService, IDisposable
                     arBooks[i].Thumbnail = vol.VolumeInfo?.ImageLinks?.Thumbnail;
                     arBooks[i].PreviewLink = vol.VolumeInfo == null ? string.Empty : vol.VolumeInfo.PreviewLink.Replace("http:", "https:");
 
+                    if (!string.IsNullOrEmpty(vol.VolumeInfo.PreviewLink))
+                    {
+                        var paramsCollection = HttpUtility.ParseQueryString(vol.VolumeInfo.PreviewLink);
+
+                        var GoogleId = paramsCollection["http://books.google.com/books?id"];
+                        var GoogleTitle = vol.VolumeInfo.Title.Replace(" ", "_");
+
+                        arBooks[i].PreviewLink = $"https://www.google.com/books/edition/{GoogleTitle}/{GoogleId}?hl=en";
+
+                        if (string.IsNullOrEmpty(arBooks[i].Thumbnail))
+                        {
+                            //Give the user a placeholder image to click on
+                            arBooks[i].Thumbnail = "https://books.google.com/googlebooks/images/no_cover_thumb.gif";
+                        }
+                    }
+
 
                     i++;
 
@@ -304,13 +321,22 @@ public class BookService : IBookService, IDisposable
                         else theBooks[b].Genres = null;
 
                         theBooks[b].Published = volume.VolumeInfo.PublishedDate;
-                        theBooks[b].PreviewLink = volume.VolumeInfo.PreviewLink?.Replace("http:", "https:");
                         theBooks[b].Thumbnail = volume.VolumeInfo.ImageLinks?.Thumbnail.Replace("http:", "https:");
 
-                        if (theBooks[b].PreviewLink is not null && theBooks[b].Thumbnail is null)
+                        if (!string.IsNullOrEmpty(volume.VolumeInfo.PreviewLink))
                         {
-                            //Give the user a placeholder image to click on
-                            theBooks[b].Thumbnail = @"https://books.google.com/googlebooks/images/no_cover_thumb.gif";
+                            var paramsCollection = HttpUtility.ParseQueryString(volume.VolumeInfo.PreviewLink);
+
+                            var GoogleId = paramsCollection["http://books.google.com/books?id"];
+                            var GoogleTitle = volume.VolumeInfo.Title.Replace(" ", "_");
+
+                            theBooks[b].PreviewLink = $"https://www.google.com/books/edition/{GoogleTitle}/{GoogleId}?hl=en";
+
+                            if (string.IsNullOrEmpty(theBooks[b].Thumbnail))
+                            {
+                                //Give the user a placeholder image to click on
+                                theBooks[b].Thumbnail = "https://books.google.com/googlebooks/images/no_cover_thumb.gif";
+                            }
                         }
 
                         if (volume.VolumeInfo.IndustryIdentifiers is not null)
