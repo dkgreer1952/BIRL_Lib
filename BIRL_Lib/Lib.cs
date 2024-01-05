@@ -32,10 +32,10 @@ public class ISBNValidator : ValidationAttribute
 public static partial class StringOps
 {
     [GeneratedRegex("[“”]")]
-    private static partial Regex MyRegex();
+    private static partial Regex RegexCurlyDoubleQuotes();
 
     [GeneratedRegex("[`‘’]")]
-    private static partial Regex MyRegex1();
+    private static partial Regex RegexCurlySingleQuotes();
 
     [GeneratedRegex("[^a-zA-Z]")]
     private static partial Regex RegexAlpha();
@@ -69,9 +69,11 @@ public static partial class StringOps
     {
         return RegexWhitespace().Replace(s, " ").Trim();
     }
-    public static string Process(in string title)
+    public static string Process(in string s)
     {
-        return MyRegex().Replace(MyRegex1().Replace(CompactWhitespace(title), "'"), "\"");
+        //Remove excess whitespace
+        //Replace curly single and double quotes with corresponding ASCII versions
+        return RegexCurlyDoubleQuotes().Replace(RegexCurlySingleQuotes().Replace(CompactWhitespace(s), "'"), "\"");
     }
 
     //Expects an input string containing a substring of the form "(item1, item2, ...itemN) <optional suffix>"
