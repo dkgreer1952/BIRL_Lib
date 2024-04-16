@@ -8,6 +8,11 @@ using System.Web;
 
 namespace BIRL_Lib;
 
+public class IsbnType
+{
+    public string type { get; set; }
+    public string isbn { get; set; }
+}
 public class ISBNValidator : ValidationAttribute
 {
     protected override ValidationResult IsValid(object value, ValidationContext validationContext)
@@ -106,7 +111,7 @@ public class BookInfo
     public string[] Authors { get; set; }
     public string[] Genres { get; set; }
     public string Published { get; set; }
-    public string[] Isbns { get; set; }
+    public IsbnType[] Isbns { get; set; }
     public string Description { get; set; }
     public string Thumbnail { get; set; }
     public string PreviewLink { get; set; }
@@ -183,13 +188,17 @@ public class BookService : IBookService, IDisposable
 
                     if (vol.VolumeInfo.IndustryIdentifiers is not null)
                     {
-                        arBooks[i].Isbns = new string[vol.VolumeInfo.IndustryIdentifiers.Count];
+                        arBooks[i].Isbns = new IsbnType[vol.VolumeInfo.IndustryIdentifiers.Count];
 
                         int isbn = 0;
 
                         foreach (Google.Apis.Books.v1.Data.Volume.VolumeInfoData.IndustryIdentifiersData Identifier in vol.VolumeInfo.IndustryIdentifiers)
                         {
-                            arBooks[i].Isbns[isbn] = $"{Identifier.Type}:{Identifier.Identifier}";
+                            arBooks[i].Isbns[isbn] = new()
+                            {
+                                type = Identifier.Type,
+                                isbn = Identifier.Identifier
+                            };
 
                             isbn++;
                         }
@@ -343,13 +352,17 @@ public class BookService : IBookService, IDisposable
 
                         if (volume.VolumeInfo.IndustryIdentifiers is not null)
                         {
-                            theBooks[b].Isbns = new string[volume.VolumeInfo.IndustryIdentifiers.Count];
+                            theBooks[b].Isbns = new IsbnType[volume.VolumeInfo.IndustryIdentifiers.Count];
 
                             int i = 0;
 
                             foreach (Google.Apis.Books.v1.Data.Volume.VolumeInfoData.IndustryIdentifiersData Identifier in volume.VolumeInfo.IndustryIdentifiers)
                             {
-                                theBooks[b].Isbns[i] = $"{Identifier.Type}:{Identifier.Identifier}";
+                                theBooks[b].Isbns[i] = new()
+                                {
+                                    type = Identifier.Type,
+                                    isbn = Identifier.Identifier
+                                };
 
                                 i++;
                             }
