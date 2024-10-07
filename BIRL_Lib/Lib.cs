@@ -103,6 +103,8 @@ public static partial class StringOps
         return (arItems, suffix, rankquery);
     }
 
+    public static readonly string DateTimeFormat = "MM/dd/yyyy hh:mm:ss tt";
+    public static readonly string DateFormat = "MM/dd/yyyy";
 }
 
 public class BookInfo
