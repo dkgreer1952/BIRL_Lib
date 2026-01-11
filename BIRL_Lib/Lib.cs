@@ -5,6 +5,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Web;
+using SplitStrType = (string span1, string span2);
 
 namespace BIRL_Lib;
 
@@ -142,7 +143,7 @@ public static partial class StringOps
     public static readonly string DateTimeFormat = "MM/dd/yyyy hh:mm:ss tt";
     public static readonly string DateFormat = "MM/dd/yyyy";
 
-    public static bool TrySplitStr(string instr, out (string span1, string span2) result, char Delimiter = '>')
+    public static bool TrySplitStr(string instr, out SplitStrType result, char Delimiter = '>')
     {
         bool success = false;
         result = ("", "");
