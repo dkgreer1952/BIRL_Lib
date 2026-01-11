@@ -56,7 +56,7 @@ public static partial class StringOps
         @"^
             (\s*                    #Consume leading whitespace
             (?<ids>[\d]+)           #Capture a number into group ids
-            (?:[\s,]*)              #Match, but do not capture, whitespace ',', or '.' optionally, repeatedly
+            (?:[\s,]*)              #Match, but do not capture, whitespace or ',' optionally, repeatedly
             )+                      #Get any remaining numbers
             $                       #to end of line
             |                       #or...
@@ -71,36 +71,35 @@ public static partial class StringOps
     public static partial Regex RegexId();
 
     [GeneratedRegex(
-        @"
-            ^\s*                    #Consume leading whitespace
-            (?<str>[^>]+)           #Capture a string minus any '>' into group str
-            $                       #to end of line (fails match if there's more after '>')
+        @"^
+            (?<str>[^>]+)           #Capture a string up to the '>' or end of string into group str
+            $                       #to end of line (fails match if there's a '>' at the end)
             |                       #or...
-            ^\s*                    #Consume leading whitespace
-            (?<span1>[^>]+)         #Capture a string minus any '>' into group span1
+            ^
+            (?<span1>[^>]+)         #Capture a string up to a '>' into group span1
             \s*\>\s*                #Consume whitepace, followed by > and more whitespace
-            (?<span2>[^>]+)         #Capture a string minus any '>' into group span2
-            .*$                     #Toss everything to the end of string"
-            , RegexOptions.IgnoreCase | RegexOptions.IgnorePatternWhitespace, "en-US"
+            (?<span2>[^>]+)         #Capture a string up to '>' or end end of string into group span2
+            .*$                     #If anything's left, ignore it"
+            , RegexOptions.IgnorePatternWhitespace, "en-US"
         )]
     public static partial Regex RegexStr();
 
-    [GeneratedRegex(@"^\s*booklist\s+intersect\s*\((\s*['\-/&\s\d\w]+,?)+\).*$", RegexOptions.IgnoreCase, "en-US")]
+    [GeneratedRegex(@"^\s*booklist\s+intersect\s*\((\s*['\-/&\s\d\w]+,?)+\).*$", RegexOptions.None, "en-US")]
     public static partial Regex RegexBooklistIntersect();
 
-    [GeneratedRegex(@"^\s*booklist\s+in\s*\((\s*['\-/&\s\d\w]+,?)+\).*$", RegexOptions.IgnoreCase, "en-US")]
+    [GeneratedRegex(@"^\s*booklist\s+in\s*\((\s*['\-/&\s\d\w]+,?)+\).*$", RegexOptions.None, "en-US")]
     public static partial Regex RegexBooklistIn();
 
-    [GeneratedRegex(@"^\s*booklist\s+not\s+in\s*\((\s*['\-/&\s\d\w]+,?)+\).*$", RegexOptions.IgnoreCase, "en-US")]
+    [GeneratedRegex(@"^\s*booklist\s+not\s+in\s*\((\s*['\-/&\s\d\w]+,?)+\).*$", RegexOptions.None, "en-US")]
     public static partial Regex RegexBooklistNotIn();
 
-    [GeneratedRegex(@"^\s*genre\s+intersect\s*\((\s*['\-/&\s\d\w]+,?)+\).*$", RegexOptions.IgnoreCase, "en-US")]
+    [GeneratedRegex(@"^\s*genre\s+intersect\s*\((\s*['\-/&\s\d\w]+,?)+\).*$", RegexOptions.None, "en-US")]
     public static partial Regex RegexGenreIntersect();
 
-    [GeneratedRegex(@"^\s*genre\s+in\s*\((\s*['\-/&\s\d\w]+,?)+\).*$", RegexOptions.IgnoreCase, "en-US")]
+    [GeneratedRegex(@"^\s*genre\s+in\s*\((\s*['\-/&\s\d\w]+,?)+\).*$", RegexOptions.None, "en-US")]
     public static partial Regex RegexGenreIn();
 
-    [GeneratedRegex(@"^\s*genre\s+not\s+in\s*\((\s*['\-/&\s\d\w]+,?)+\).*$", RegexOptions.IgnoreCase, "en-US")]
+    [GeneratedRegex(@"^\s*genre\s+not\s+in\s*\((\s*['\-/&\s\d\w]+,?)+\).*$", RegexOptions.None, "en-US")]
     public static partial Regex RegexGenreNotIn();
 
     public static string shortUser(string DomainUser)
