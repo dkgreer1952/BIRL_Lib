@@ -70,20 +70,6 @@ public static partial class StringOps
         )]
     public static partial Regex RegexId();
 
-    [GeneratedRegex(
-        @"^
-            (?<str>[^>]+)           #Capture a string up to the '>' or end of string into group str
-            $                       #to end of line (fails match if there's a '>' at the end)
-            |                       #or...
-            ^
-            (?<span1>[^>]+)         #Capture a string up to a '>' into group span1
-            \s*\>\s*                #Consume whitepace, followed by > and more whitespace
-            (?<span2>[^>]+)         #Capture a string up to '>' or end end of string into group span2
-            .*$                     #If anything's left, ignore it"
-            , RegexOptions.IgnorePatternWhitespace, "en-US"
-        )]
-    public static partial Regex RegexStr();
-
     [GeneratedRegex(@"^\s*booklist\s+intersect\s*\((\s*['\-/&\s\d\w]+,?)+\).*$", RegexOptions.None, "en-US")]
     public static partial Regex RegexBooklistIntersect();
 
@@ -155,6 +141,21 @@ public static partial class StringOps
 
     public static readonly string DateTimeFormat = "MM/dd/yyyy hh:mm:ss tt";
     public static readonly string DateFormat = "MM/dd/yyyy";
+
+    public static bool TrySplitStr(string instr, out (string span1, string span2) result, char Delimiter = '>')
+    {
+        bool success = false;
+        result = ("", "");
+
+        string[] arStrs = instr.Split(Delimiter, StringSplitOptions.TrimEntries);
+
+        if(success = (arStrs.Length > 1))
+        {
+            result = (arStrs[0], arStrs[1]);
+        }
+
+        return success;
+    }
 }
 
 public class BookInfo
