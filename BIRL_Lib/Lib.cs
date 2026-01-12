@@ -5,10 +5,14 @@ using System.ComponentModel.DataAnnotations;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Web;
-using SplitStrType = (string span1, string span2);
 
 namespace BIRL_Lib;
 
+public class SplitStrType(string str1, string str2)
+{
+    public string span1 { get; } = str1;
+    public string span2 { get; } = str2;
+}
 public class IsbnType
 {
     public string type { get; set; }
@@ -146,13 +150,16 @@ public static partial class StringOps
     public static bool TrySplitStr(string instr, out SplitStrType result, char Delimiter = '>')
     {
         bool success = false;
-        result = ("", "");
+        result = null;
 
-        string[] arStrs = instr.Split(Delimiter, StringSplitOptions.TrimEntries);
-
-        if(success = (arStrs.Length > 1))
+        if (!string.IsNullOrEmpty(instr))
         {
-            result = (arStrs[0], arStrs[1]);
+            string[] arStrs = instr.Split(Delimiter, StringSplitOptions.TrimEntries);
+
+            if (success = (arStrs.Length > 1))
+            {
+                result = new(arStrs[0], arStrs[1]);
+            }
         }
 
         return success;
