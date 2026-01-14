@@ -67,7 +67,7 @@ public static partial class StringOps
             |                       #or...
             ^\s*                    #Consume leading whitespace
             (?<span1>[\d]+)         #Capture a number into group span1
-            \s*>\s*                 #Consume whitepace, followed by > and more whitespace
+            \s*<\s*                 #Consume whitepace, followed by < and more whitespace
             (?<span2>[\d]+)         #Capture another number into group span2
             .*$                     #Toss everything to the end of string"
             , RegexOptions.IgnorePatternWhitespace, "en-US"
@@ -147,7 +147,7 @@ public static partial class StringOps
     public static readonly string DateTimeFormat = "MM/dd/yyyy hh:mm:ss tt";
     public static readonly string DateFormat = "MM/dd/yyyy";
 
-    public static bool TrySplitStr(string instr, out SplitStrType result, char Delimiter = '>')
+    public static bool TrySplitStr(string instr, out SplitStrType result, char Delimiter = '<')
     {
         bool success = false;
         result = null;
