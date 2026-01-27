@@ -61,13 +61,13 @@ public static partial class StringOps
         @"^
             (\s*                    #Consume leading whitespace
             (?<ids>[\d]+)           #Capture a number into group ids
-            (?:[\s,]*)              #Match, but do not capture, whitespace or ',' optionally, repeatedly
+            (?:\D*)                 #Match, but do not capture, any non-digit repeatedly
             )+                      #Get any remaining numbers
             $                       #to end of line
             |                       #or...
             ^\s*                    #Consume leading whitespace
             (?<span1>[\d]+)         #Capture a number into group span1
-            \s*<\s*                 #Consume whitepace, followed by < and more whitespace
+            \s*[<>]\s*              #Consume whitepace, followed by < or > and more whitespace
             (?<span2>[\d]+)         #Capture another number into group span2
             .*$                     #Toss everything to the end of string"
             , RegexOptions.IgnorePatternWhitespace, "en-US"
@@ -143,14 +143,15 @@ public static partial class StringOps
 
         return (arItems, suffix, rankquery);
     }
-    public static bool TrySplitStr(string instr, out SplitStrType result, char Delimiter = '<')
+    public static bool TrySplitStr(string instr, out SplitStrType result)
     {
         bool success = false;
         result = null;
+        char[] Delims = ['<', '>'];
 
         if (!string.IsNullOrEmpty(instr))
         {
-            string[] arStrs = instr.Split(Delimiter, StringSplitOptions.TrimEntries);
+            string[] arStrs = instr.Split(Delims, StringSplitOptions.TrimEntries);
 
             if (success = (arStrs.Length > 1))
             {
