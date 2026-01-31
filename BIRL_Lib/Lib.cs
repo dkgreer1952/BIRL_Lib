@@ -8,16 +8,8 @@ using System.Web;
 
 namespace BIRL_Lib;
 
-public class SplitStrType(string str1, string str2)
-{
-    public string span1 { get; } = str1;
-    public string span2 { get; } = str2;
-}
-public class IsbnType
-{
-    public string type { get; set; }
-    public string isbn { get; set; }
-}
+public record SplitStrType(string Span1, string Span2);
+public record IsbnType(string Type, string Isbn);
 public class ISBNValidator : ValidationAttribute
 {
     protected override ValidationResult IsValid(object value, ValidationContext validationContext)
@@ -252,12 +244,7 @@ public class BookService : IBookService, IDisposable
 
                         foreach (Google.Apis.Books.v1.Data.Volume.VolumeInfoData.IndustryIdentifiersData Identifier in vol.VolumeInfo.IndustryIdentifiers)
                         {
-                            arBooks[i].Isbns[isbn] = new()
-                            {
-                                type = Identifier.Type,
-                                isbn = Identifier.Identifier
-                            };
-
+                            arBooks[i].Isbns[isbn] = new(Identifier.Type, Identifier.Identifier);
                             isbn++;
                         }
                     }
@@ -416,12 +403,7 @@ public class BookService : IBookService, IDisposable
 
                             foreach (Google.Apis.Books.v1.Data.Volume.VolumeInfoData.IndustryIdentifiersData Identifier in volume.VolumeInfo.IndustryIdentifiers)
                             {
-                                theBooks[b].Isbns[i] = new()
-                                {
-                                    type = Identifier.Type,
-                                    isbn = Identifier.Identifier
-                                };
-
+                                theBooks[b].Isbns[i] = new(Identifier.Type, Identifier.Identifier);
                                 i++;
                             }
                         }
