@@ -53,7 +53,7 @@ public static partial class StringOps
         @"^
             (\s*                    #Consume leading whitespace
             (?<ids>[\d]+)           #Capture a number into group ids
-            (?:[^\d<>]*)            #Match, but do not capture, any non-digit except < or > repeatedly
+            (?:[^\d<>/-]*)          #Match, but do not capture, any non-digit except <,>,/, or - repeatedly
             )+                      #Get any remaining numbers
             $                       #to end of line
             |                       #or...
