@@ -1,12 +1,7 @@
-﻿using Google.Apis.Books.v1;
-using Google.Apis.Services;
-using System;
+﻿using System;
 using System.ComponentModel.DataAnnotations;
 using System.Text;
 using System.Text.RegularExpressions;
-using System.Threading.Tasks;
-using System.Web;
-using System.Net;
 
 namespace BIRL_Lib;
 
