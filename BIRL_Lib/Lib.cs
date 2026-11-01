@@ -82,7 +82,7 @@ public static partial class StringOps
     [GeneratedRegex(@"^\s*genre\s+not\s+in\s*\((\s*['\-/&\s\d\w]+,?)+\).*$", RegexOptions.None, "en-US")]
     public static partial Regex RegexGenreNotIn();
 
-    public static string shortUser(string DomainUser)
+    public static string ShortUser(string DomainUser)
     {
         return DomainUser[(DomainUser.LastIndexOf('\\') + 1)..].ToUpper();
     }
@@ -90,25 +90,9 @@ public static partial class StringOps
     {
         return RegexAlpha().Replace(str, string.Empty);
     }
-    public static string ReverseString(string str)
-    {
-        StringBuilder sb = new();
-        for (int i = str.Length - 1; i >= 0; i--)
-        {
-            sb.Append(str[i]);
-        }
-
-        return sb.ToString();
-    }
     public static string CompactWhitespace(string s)
     {
         return RegexWhitespace().Replace(s, " ").Trim();
-    }
-    public static string Process(in string s)
-    {
-        //Remove excess whitespace
-        //Replace curly single and double quotes with corresponding ASCII versions
-        return RegexCurlyDoubleQuotes().Replace(RegexCurlySingleQuotes().Replace(CompactWhitespace(s), "'"), "\"");
     }
 
     //Expects an input string containing a substring of the form "(item1, item2, ...itemN) <optional suffix>"
@@ -138,7 +122,7 @@ public static partial class StringOps
         result = null;
         char[] Delims = ['<', '>'];
 
-        if (!string.IsNullOrEmpty(instr))
+        if (instr.IsEmpty())
         {
             string[] arStrs = instr.Split(Delims, StringSplitOptions.TrimEntries);
 
@@ -149,6 +133,18 @@ public static partial class StringOps
         }
 
         return success;
+    }
+
+    extension(string str)
+    {
+        public bool IsEmpty() => string.IsNullOrEmpty(str);
+
+        public string CleanQuotes()
+        {
+            //Remove excess whitespace
+            //Replace curly single and double quotes with corresponding ASCII versions
+            return RegexCurlyDoubleQuotes().Replace(RegexCurlySingleQuotes().Replace(CompactWhitespace(str), "'"), "\"");
+        }
     }
 }
 
@@ -181,9 +177,20 @@ public static partial class ISBN
 
     private static partial Regex RegexISBN();
 
-    public static string StripISBN(string ISBN)
+    private static string StripISBN(string ISBN)
     {
         return RegexStripISBN().Replace(ISBN, "");
+    }
+
+    private static string ReverseString(string str)
+    {
+        StringBuilder sb = new();
+        for (int i = str.Length - 1; i >= 0; i--)
+        {
+            sb.Append(str[i]);
+        }
+
+        return sb.ToString();
     }
 
     public static bool IsValid(string ISBN, out string errorCause)
@@ -193,7 +200,7 @@ public static partial class ISBN
 
         ISBN = ISBN.Trim();
 
-        if (string.IsNullOrEmpty(ISBN))
+        if (ISBN.IsEmpty())
         {
             return true;
         }
@@ -231,7 +238,7 @@ public static partial class ISBN
                 {
                     //Compute the ISBN-10 check digit
 
-                    string revISBN = StringOps.ReverseString(dISBN);
+                    string revISBN = ReverseString(dISBN);
 
                     for (i = 0; i < 9; i++)
                         sum += (i + 2) * (revISBN[i] - '0');
