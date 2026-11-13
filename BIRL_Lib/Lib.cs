@@ -122,7 +122,7 @@ public static partial class StringOps
         result = null;
         char[] Delims = ['<', '>'];
 
-        if (instr.IsEmpty())
+        if (!instr.IsEmpty())
         {
             string[] arStrs = instr.Split(Delims, StringSplitOptions.TrimEntries);
 
