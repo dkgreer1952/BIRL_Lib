@@ -1,7 +1,12 @@
-﻿using System;
+﻿using Microsoft.Extensions.DependencyInjection;
+using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.OpenApi;
+
 
 namespace BIRL_Lib;
 
@@ -278,3 +283,44 @@ public static partial class ISBN
     }
 
 }
+
+public interface IAPIService
+{
+    Task<string> GetApiPath(string apiName);
+}
+public class APIService : IAPIService
+{
+    Dictionary<string, string> _paths = [];
+
+
+    public APIService([FromKeyedServices("v1")] IOpenApiDocumentProvider apiService)
+    {
+        InitializeAsync(apiService).Wait();
+    }
+
+
+    private async Task InitializeAsync(IOpenApiDocumentProvider apiService)
+    {
+        var _document = await apiService.GetOpenApiDocumentAsync();
+
+        foreach (var path in _document.Paths)
+        {
+            foreach (var operation in path.Value.Operations)
+            {
+                _paths.Add(operation.Value.OperationId, path.Key);
+            }
+        }
+    }
+    public Task<string> GetApiPath(string apiName)
+    {
+        try
+        {
+            return Task.FromResult(_paths[apiName]);
+        }
+        catch (KeyNotFoundException)
+        {
+            throw new KeyNotFoundException($"Could not find a url for \"{apiName}\"");
+        }
+    }
+}
+
