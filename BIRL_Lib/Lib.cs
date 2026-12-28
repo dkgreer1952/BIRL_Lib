@@ -286,11 +286,11 @@ public static partial class ISBN
 
 public interface IAPIService
 {
-    Task<string> GetApiPath(string apiName);
+    string GetApiPath(string apiName);
 }
-public class APIService : IAPIService
+public sealed class APIService : IAPIService
 {
-    Dictionary<string, string> _paths = [];
+    private Dictionary<string, string> _paths = [];
 
 
     public APIService([FromKeyedServices("v1")] IOpenApiDocumentProvider apiService)
@@ -311,11 +311,11 @@ public class APIService : IAPIService
             }
         }
     }
-    public Task<string> GetApiPath(string apiName)
+    public string GetApiPath(string apiName)
     {
         try
         {
-            return Task.FromResult(_paths[apiName]);
+            return _paths[apiName];
         }
         catch (KeyNotFoundException)
         {
