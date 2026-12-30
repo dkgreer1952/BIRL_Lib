@@ -319,7 +319,7 @@ public sealed class APIService : IAPIService
         }
         catch (KeyNotFoundException)
         {
-            throw new KeyNotFoundException($"Could not find a url for \"{apiName}\"");
+            throw new ArgumentException($"Could not find a url for api name \"{apiName}\"");
         }
     }
 }
